@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTC 45 · Taller de identificación de peligros y valoración de riesgos</title>
+<meta name="description" content="Actividad interactiva para aplicar la GTC 45 en Seguridad y Salud en el Trabajo: calculadora de nivel de riesgo, casos de práctica y matriz IPEVR exportable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --concreto:#E4E8EA;
+    --papel:#FFFFFF;
+    --tinta:#131A1F;
+    --tinta-suave:#55636D;
+    --linea:#C6CED3;
+    --ambar:#F2A900;
+    --n1:#B3261E;
+    --n2:#E2600A;
+    --n3:#F5C518;
+    --n4:#1E7A46;
+    --display:"Archivo","Arial Black",system-ui,sans-serif;
+    --texto:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+    --dato:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --radio:3px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--concreto);color:var(--tinta);
+    font-family:var(--texto);font-size:16px;line-height:1.55;
+  }
+  .envoltura{max-width:1120px;margin:0 auto;padding:0 20px 72px}
+
+  /* ---------- Encabezado ---------- */
+  .cinta{
+    height:12px;
+    background:repeating-linear-gradient(45deg,var(--ambar) 0 14px,var(--tinta) 14px 28px);
+  }
+  header{background:var(--tinta);color:#F3F5F6}
+  .cabecera{max-width:1120px;margin:0 auto;padding:30px 20px 26px}
+  .eyebrow{
+    font-family:var(--dato);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--ambar);margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1.02;
+    font-size:clamp(1.9rem,5.4vw,3.1rem);margin:0 0 12px;
+  }
+  h1 em{font-style:normal;color:var(--ambar)}
+  .cabecera p{margin:0;max-width:62ch;color:#B9C3C9;font-size:.98rem}
+
+  /* ---------- Navegación ---------- */
+  nav{position:sticky;top:0;z-index:20;background:var(--tinta);border-top:1px solid #2A343B}
+  .pestanas{
+    max-width:1120px;margin:0 auto;padding:0 20px;display:flex;gap:2px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .pestanas::-webkit-scrollbar{display:none}
+  .pestana{
+    appearance:none;border:0;background:none;color:#96A3AB;cursor:pointer;
+    font-family:var(--dato);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+    padding:14px 16px;border-bottom:3px solid transparent;white-space:nowrap;
+  }
+  .pestana:hover{color:#F3F5F6}
+  .pestana[aria-selected="true"]{color:var(--ambar);border-bottom-color:var(--ambar)}
+  .pestana:focus-visible{outline:2px solid var(--ambar);outline-offset:-4px}
+
+  /* ---------- Bloques ---------- */
+  .vista{display:none;padding-top:34px}
+  .vista.activa{display:block;animation:entrar .28s ease both}
+  @keyframes entrar{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .tarjeta{
+    background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio);
+    padding:22px 22px 26px;margin-bottom:20px;
+  }
+  h2{
+    font-family:var(--display);font-weight:800;letter-spacing:-.015em;
+    font-size:1.4rem;margin:0 0 6px;
+  }
+  h3{font-family:var(--display);font-weight:600;font-size:1.02rem;margin:0 0 10px}
+  .sub{color:var(--tinta-suave);font-size:.92rem;margin:0 0 18px;max-width:70ch}
+  .rotulo{
+    font-family:var(--dato);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--tinta-suave);display:block;margin-bottom:8px;
+  }
+
+  /* ---------- Tablas de referencia ---------- */
+  .tabla{width:100%;border-collapse:collapse;font-size:.9rem}
+  .tabla th,.tabla td{border:1px solid var(--linea);padding:9px 11px;text-align:left;vertical-align:top}
+  .tabla th{
+    background:#EFF2F3;font-family:var(--dato);font-size:.72rem;letter-spacing:.08em;
+    text-transform:uppercase;font-weight:600;
+  }
+  .tabla td.valor{font-family:var(--dato);font-weight:600;text-align:center;width:62px}
+  .tabla caption{text-align:left;font-weight:600;padding-bottom:8px}
+  .desplaza{overflow-x:auto}
+  .rejilla{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+
+  .chip{
+    display:inline-block;font-family:var(--dato);font-size:.74rem;letter-spacing:.06em;
+    border:1px solid var(--linea);border-radius:999px;padding:4px 11px;margin:0 6px 6px 0;
+    background:#F4F6F7;
+  }
+  .escalera{list-style:none;margin:0;padding:0;counter-reset:paso}
+  .escalera li{
+    counter-increment:paso;display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--linea);
+  }
+  .escalera li:last-child{border-bottom:0}
+  .escalera li::before{
+    content:counter(paso);font-family:var(--dato);font-weight:600;color:var(--ambar);
+    background:var(--tinta);width:26px;height:26px;flex:0 0 26px;border-radius:50%;
+    display:grid;place-items:center;font-size:.78rem;
+  }
+  .escalera b{display:block;font-size:.95rem}
+  .escalera span{font-size:.88rem;color:var(--tinta-suave)}
+
+  /* ---------- Selectores ---------- */
+  .grupo{margin-bottom:22px}
+  .opciones{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+  .opcion{
+    position:relative;border:1px solid var(--linea);border-radius:var(--radio);
+    background:#F8FAFA;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s;
+  }
+  .opcion:hover{border-color:var(--tinta-suave)}
+  .opcion input{position:absolute;opacity:0;width:0;height:0}
+  .opcion .sigla{font-family:var(--dato);font-weight:600;font-size:.8rem;color:var(--tinta-suave)}
+  .opcion .nombre{display:block;font-weight:600;font-size:.94rem}
+  .opcion .num{
+    position:absolute;top:9px;right:11px;font-family:var(--dato);font-size:.9rem;
+    font-weight:600;color:var(--tinta-suave);
+  }
+  .opcion .criterio{display:block;font-size:.8rem;color:var(--tinta-suave);margin-top:5px}
+  .opcion:has(input:checked){background:var(--tinta);border-color:var(--tinta)}
+  .opcion:has(input:checked) .nombre,
+  .opcion:has(input:checked) .num{color:var(--ambar)}
+  .opcion:has(input:checked) .sigla,
+  .opcion:has(input:checked) .criterio{color:#B9C3C9}
+  .opcion:has(input:focus-visible){outline:2px solid var(--ambar);outline-offset:2px}
+
+  /* ---------- Cadena de valoración (elemento firma) ---------- */
+  .cadena{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-family:var(--dato);font-size:.95rem;margin-bottom:22px;
+  }
+  .ficha{
+    border:1px solid var(--linea);background:#F4F6F7;border-radius:var(--radio);
+    padding:7px 12px;min-width:74px;text-align:center;
+  }
+  .ficha small{display:block;font-size:.63rem;letter-spacing:.12em;color:var(--tinta-suave);text-transform:uppercase}
+  .ficha b{font-size:1.15rem;font-weight:600}
+  .ficha.resultado{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+  .ficha.resultado small{color:var(--ambar)}
+  .op{color:var(--tinta-suave);font-size:1.1rem}
+
+  .escala{margin:6px 0 4px}
+  .pista{display:flex;height:34px;border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden}
+  .banda{
+    flex:1;display:grid;place-items:center;font-family:var(--dato);font-size:.72rem;
+    color:#fff;font-weight:600;
+  }
+  .banda[data-n="IV"]{background:var(--n4)}
+  .banda[data-n="III"]{background:var(--n3);color:var(--tinta)}
+  .banda[data-n="II"]{background:var(--n2)}
+  .banda[data-n="I"]{background:var(--n1)}
+  .riel{position:relative;height:26px;margin-top:4px}
+  .aguja{
+    position:absolute;top:0;left:0;transform:translateX(-50%);
+    transition:left .38s cubic-bezier(.34,1.2,.5,1);text-align:center;
+  }
+  .aguja::before{content:"▲";display:block;line-height:.7;color:var(--tinta);font-size:.8rem}
+  .aguja span{font-family:var(--dato);font-size:.76rem;font-weight:600;white-space:nowrap}
+  .limites{
+    display:grid;grid-template-columns:repeat(4,1fr);text-align:center;
+    font-family:var(--dato);font-size:.68rem;color:var(--tinta-suave);
+  }
+
+  .veredicto{border-left:5px solid var(--linea);padding:12px 16px;background:#F7F9F9;margin-top:18px}
+  .veredicto b{font-family:var(--display);font-size:1.05rem}
+  .veredicto p{margin:6px 0 0;font-size:.9rem;color:var(--tinta-suave)}
+  .veredicto[data-n="I"]{border-left-color:var(--n1)}
+  .veredicto[data-n="II"]{border-left-color:var(--n2)}
+  .veredicto[data-n="III"]{border-left-color:var(--n3)}
+  .veredicto[data-n="IV"]{border-left-color:var(--n4)}
+  .alerta{
+    margin-top:12px;font-size:.86rem;background:#FFF6E0;border:1px solid var(--ambar);
+    padding:10px 13px;border-radius:var(--radio);
+  }
+  .alerta ul{margin:0;padding-left:18px}
+
+  /* ---------- Botones y campos ---------- */
+  .boton{
+    font-family:var(--dato);font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;
+    background:var(--tinta);color:#fff;border:1px solid var(--tinta);border-radius:var(--radio);
+    padding:11px 18px;cursor:pointer;
+  }
+  .boton:hover{background:#28333B}
+  .boton.secundario{background:transparent;color:var(--tinta)}
+  .boton.secundario:hover{background:#DDE3E6}
+  .boton:focus-visible{outline:2px solid var(--ambar);outline-offset:2px}
+  .acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;font-family:var(--texto);font-size:.92rem;padding:9px 10px;
+    border:1px solid var(--linea);border-radius:var(--radio);background:#FCFDFD;color:var(--tinta);
+  }
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--ambar);outline-offset:0;border-color:var(--tinta)}
+  .campos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+  .campo label{font-family:var(--dato);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-suave);display:block;margin-bottom:5px}
+
+  /* ---------- Taller ---------- */
+  .lista-casos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  .ficha-caso{
+    font-family:var(--dato);font-size:.78rem;border:1px solid var(--linea);background:var(--papel);
+    padding:8px 13px;border-radius:var(--radio);cursor:pointer;
+  }
+  .ficha-caso[aria-pressed="true"]{background:var(--tinta);color:var(--ambar);border-color:var(--tinta)}
+  .ficha-caso.resuelto::after{content:" ✓";color:var(--n4);font-weight:700}
+  .ficha-caso[aria-pressed="true"].resuelto::after{color:var(--ambar)}
+  .relato{background:#F7F9F9;border:1px solid var(--linea);padding:16px 18px;margin-bottom:22px}
+  .relato p{margin:0 0 10px}
+  .relato p:last-child{margin-bottom:0}
+  .relato .meta{font-family:var(--dato);font-size:.74rem;color:var(--tinta-suave);letter-spacing:.06em}
+  .retro{margin-top:8px;font-size:.88rem;padding:10px 13px;border-left:4px solid var(--linea);background:#F7F9F9}
+  .retro.bien{border-left-color:var(--n4)}
+  .retro.mal{border-left-color:var(--n1)}
+  .retro b{font-family:var(--dato);font-size:.76rem;letter-spacing:.06em;text-transform:uppercase}
+  .marcador{font-family:var(--dato);font-size:.86rem;margin-left:auto;align-self:center;color:var(--tinta-suave)}
+
+  /* ---------- Matriz ---------- */
+  .matriz{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px}
+  .matriz th,.matriz td{border:1px solid var(--linea);padding:7px 9px;text-align:left;vertical-align:top}
+  .matriz th{background:#EFF2F3;font-family:var(--dato);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase}
+  .matriz td.n{font-family:var(--dato);text-align:center;font-weight:600}
+  .pastilla{
+    font-family:var(--dato);font-weight:600;font-size:.74rem;padding:3px 9px;border-radius:999px;color:#fff;
+  }
+  .pastilla[data-n="I"]{background:var(--n1)}
+  .pastilla[data-n="II"]{background:var(--n2)}
+  .pastilla[data-n="III"]{background:var(--n3);color:var(--tinta)}
+  .pastilla[data-n="IV"]{background:var(--n4)}
+  .vacio{text-align:center;color:var(--tinta-suave);padding:26px;font-size:.9rem}
+  .resumen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .conteo{
+    font-family:var(--dato);font-size:.78rem;border:1px solid var(--linea);
+    padding:6px 12px;background:var(--papel);
+  }
+  .conteo b{font-size:1rem}
+  .quitar{
+    background:none;border:1px solid var(--linea);color:var(--n1);cursor:pointer;
+    font-family:var(--dato);font-size:.72rem;padding:3px 8px;border-radius:var(--radio);
+  }
+  .quitar:hover{background:#FBECEB}
+
+  footer{
+    border-top:1px solid var(--linea);margin-top:10px;padding:22px 0;
+    font-size:.82rem;color:var(--tinta-suave);
+  }
+  footer code{font-family:var(--dato);font-size:.8rem}
+
+  @media (max-width:640px){
+    .tarjeta{padding:18px 15px 22px}
+    .cadena{font-size:.86rem}
+    .ficha{min-width:62px;padding:6px 9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="cinta" aria-hidden="true"></div>
+<header>
+  <div class="cabecera">
+    <p class="eyebrow">Guía Técnica Colombiana 45 · Segunda actualización</p>
+    <h1>Identificar el peligro es fácil.<br><em>Valorar el riesgo es el oficio.</em></h1>
+    <p>Taller práctico de SST: recorra las tablas del Anexo A, calcule el nivel de riesgo,
+       resuelva siete casos reales y arme su propia matriz IPEVR lista para exportar.</p>
+  </div>
+</header>
+
+<nav>
+  <div class="pestanas" role="tablist" aria-label="Secciones del taller">
+    <button class="pestana" role="tab" data-vista="referencia" aria-selected="true">01 · Referencia</button>
+    <button class="pestana" role="tab" data-vista="calculadora" aria-selected="false">02 · Calculadora</button>
+    <button class="pestana" role="tab" data-vista="taller" aria-selected="false">03 · Casos</button>
+    <button class="pestana" role="tab" data-vista="matriz" aria-selected="false">04 · Matriz IPEVR</button>
+  </div>
+</nav>
+
+<main class="envoltura">
+
+  <!-- ============ 01 REFERENCIA ============ -->
+  <section class="vista activa" id="referencia" role="tabpanel">
+    <div class="tarjeta">
+      <h2>Cómo se calcula</h2>
+      <p class="sub">La GTC 45 convierte un juicio profesional en dos multiplicaciones. Todo lo demás
+        —la evidencia, la observación en campo, la conversación con el trabajador— sostiene esos dos números.</p>
+      <div class="cadena">
+        <div class="ficha"><small>ND</small><b>Deficiencia</b></div><span class="op">×</span>
+        <div class="ficha"><small>NE</small><b>Exposición</b></div><span class="op">=</span>
+        <div class="ficha"><small>NP</small><b>Probabilidad</b></div><span class="op">×</span>
+        <div class="ficha"><small>NC</small><b>Consecuencia</b></div><span class="op">=</span>
+        <div class="ficha resultado"><small>NR</small><b>Riesgo</b></div>
+      </div>
+      <p class="sub" style="margin-bottom:0">El Nivel de Riesgo se interpreta en cuatro niveles (I a IV) que definen
+        la aceptabilidad y la urgencia de la intervención.</p>
+    </div>
+
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h3>Nivel de Deficiencia (ND)</h3>
+        <div class="desplaza"><table class="tabla" id="tabla-nd"></table></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Nivel de Exposición (NE)</h3>
+        <div class="desplaza"><table class="tabla" id="tabla-ne"></table></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Nivel de Consecuencia (NC)</h3>
+        <div class="desplaza"><table class="tabla" id="tabla-nc"></table></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Nivel de Probabilidad (NP = ND × NE)</h3>
+        <div class="desplaza"><table class="tabla" id="tabla-np"></table></div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Nivel de Riesgo (NR = NP × NC) y aceptabilidad</h3>
+      <div class="desplaza"><table class="tabla" id="tabla-nr"></table></div>
+    </div>
+
+    <div class="rejilla">
+      <div class="tarjeta">
+        <h3>Clasificación de peligros</h3>
+        <div id="peligros"></div>
+      </div>
+      <div class="tarjeta">
+        <h3>Jerarquía de controles</h3>
+        <ol class="escalera" id="controles"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 CALCULADORA ============ -->
+  <section class="vista" id="calculadora" role="tabpanel">
+    <div class="tarjeta">
+      <h2>Calculadora de nivel de riesgo</h2>
+      <p class="sub">Elija un valor en cada tabla. El resultado se recalcula en el momento y la aguja
+        muestra dónde cae el riesgo dentro de las cuatro bandas.</p>
+
+      <div class="grupo">
+        <span class="rotulo">Nivel de deficiencia — ¿qué tan débiles son los controles?</span>
+        <div class="opciones" id="op-nd"></div>
+      </div>
+      <div class="grupo">
+        <span class="rotulo">Nivel de exposición — ¿cuánto tiempo se está frente al peligro?</span>
+        <div class="opciones" id="op-ne"></div>
+      </div>
+      <div class="grupo">
+        <span class="rotulo">Nivel de consecuencia — ¿cuál es el peor daño esperable?</span>
+        <div class="opciones" id="op-nc"></div>
+      </div>
+
+      <div class="cadena" id="cadena-viva"></div>
+      <div class="escala">
+        <div class="pista">
+          <div class="banda" data-n="IV">IV</div>
+          <div class="banda" data-n="III">III</div>
+          <div class="banda" data-n="II">II</div>
+          <div class="banda" data-n="I">I</div>
+        </div>
+        <div class="riel"><div class="aguja" id="aguja" style="left:12.5%"><span>0</span></div></div>
+        <div class="limites"><span>0 – 20</span><span>40 – 120</span><span>150 – 500</span><span>600 – 4000</span></div>
+      </div>
+      <div class="veredicto" id="veredicto"></div>
+      <div id="alertas"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 TALLER ============ -->
+  <section class="vista" id="taller" role="tabpanel">
+    <div class="tarjeta">
+      <h2>Siete situaciones para valorar</h2>
+      <p class="sub">Lea la situación, decida la clasificación del peligro y asigne ND, NE y NC.
+        Al comparar con la clave verá la justificación técnica de cada decisión, que es donde
+        de verdad se aprende el método.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="lista-casos" id="lista-casos"></div>
+        <span class="marcador" id="marcador">Casos resueltos: 0 / 7</span>
+      </div>
+      <div id="caso"></div>
+    </div>
+  </section>
+
+  <!-- ============ 04 MATRIZ ============ -->
+  <section class="vista" id="matriz" role="tabpanel">
+    <div class="tarjeta">
+      <h2>Matriz de identificación de peligros y valoración de riesgos</h2>
+      <p class="sub">Agregue una fila por cada peligro identificado. La valoración se calcula sola y la
+        tabla queda ordenada de mayor a menor riesgo para priorizar la intervención.</p>
+      <div class="campos">
+        <div class="campo"><label for="m-proceso">Proceso</label><input type="text" id="m-proceso" placeholder="Docencia"></div>
+        <div class="campo"><label for="m-zona">Zona o lugar</label><input type="text" id="m-zona" placeholder="Aula 201"></div>
+        <div class="campo"><label for="m-actividad">Actividad</label><input type="text" id="m-actividad" placeholder="Clase presencial"></div>
+        <div class="campo"><label for="m-tarea">Tarea</label><input type="text" id="m-tarea" placeholder="Uso prolongado de la voz"></div>
+        <div class="campo"><label for="m-peligro">Peligro (descripción)</label><input type="text" id="m-peligro" placeholder="Ruido de fondo por sobrecupo"></div>
+        <div class="campo"><label for="m-clase">Clasificación</label><select id="m-clase"></select></div>
+        <div class="campo"><label for="m-efectos">Efectos posibles</label><input type="text" id="m-efectos" placeholder="Disfonía, fatiga vocal"></div>
+        <div class="campo"><label for="m-expuestos">N.º expuestos</label><input type="number" id="m-expuestos" min="1" value="1"></div>
+        <div class="campo"><label for="m-nd">ND</label><select id="m-nd"></select></div>
+        <div class="campo"><label for="m-ne">NE</label><select id="m-ne"></select></div>
+        <div class="campo"><label for="m-nc">NC</label><select id="m-nc"></select></div>
+        <div class="campo"><label for="m-medida">Medida de intervención propuesta</label><input type="text" id="m-medida" placeholder="Amplificación portátil + pausas vocales"></div>
+      </div>
+      <div class="acciones">
+        <button class="boton" id="btn-agregar">Agregar fila</button>
+        <button class="boton secundario" id="btn-ejemplo">Cargar ejemplo</button>
+        <button class="boton secundario" id="btn-csv">Descargar CSV</button>
+        <button class="boton secundario" id="btn-limpiar">Vaciar matriz</button>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="resumen" id="resumen"></div>
+      <div class="desplaza">
+        <table class="matriz" id="tabla-matriz">
+          <thead><tr>
+            <th>Proceso</th><th>Zona</th><th>Actividad / Tarea</th><th>Peligro</th><th>Clasificación</th>
+            <th>Efectos</th><th>ND</th><th>NE</th><th>NP</th><th>NC</th><th>NR</th><th>Nivel</th>
+            <th>Aceptabilidad</th><th>Exp.</th><th>Intervención</th><th></th>
+          </tr></thead>
+          <tbody id="cuerpo-matriz"></tbody>
+        </table>
+      </div>
+      <p class="vacio" id="sin-filas">Todavía no hay peligros registrados. Agregue el primero arriba.</p>
+    </div>
+  </section>
+
+  <footer>
+    Material de formación en SST · Método del Anexo A de la GTC 45 (segunda actualización, 2012).
+    La misma lógica está implementada en <code>src/gtc45.py</code> con pruebas en <code>tests/</code>.
+    Esta herramienta apoya el ejercicio académico y no reemplaza la valoración de un profesional
+    con licencia en SST.
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   Tablas del Anexo A — GTC 45
+   ========================================================= */
+const ND = {
+  MA:{v:10,nombre:"Muy Alto",criterio:"Controles nulos o inexistentes; el incidente es posible."},
+  A: {v:6, nombre:"Alto",criterio:"Existen controles, pero su eficacia es baja."},
+  M: {v:2, nombre:"Medio",criterio:"Controles moderados; el daño sería poco significativo."},
+  B: {v:0, nombre:"Bajo",criterio:"Riesgo controlado. La guía no asigna valor numérico."}
+};
+const NE = {
+  EC:{v:4,nombre:"Continua",criterio:"Sin interrupción o por tiempo prolongado en la jornada."},
+  EF:{v:3,nombre:"Frecuente",criterio:"Varias veces en la jornada, por tiempos cortos."},
+  EO:{v:2,nombre:"Ocasional",criterio:"Alguna vez en la jornada y por poco tiempo."},
+  EE:{v:1,nombre:"Esporádica",criterio:"De manera eventual."}
+};
+const NC = {
+  M: {v:100,nombre:"Mortal o catastrófico",criterio:"Muerte."},
+  MG:{v:60, nombre:"Muy grave",criterio:"Lesiones irreparables: incapacidad permanente o invalidez."},
+  G: {v:25, nombre:"Grave",criterio:"Lesiones con incapacidad laboral temporal."},
+  L: {v:10, nombre:"Leve",criterio:"Lesiones que no requieren incapacidad."}
+};
+const RANGOS_NP = [
+  [24,40,"MA","Situación deficiente con exposición continua, o muy deficiente con exposición frecuente. La materialización ocurre con frecuencia."],
+  [10,20,"A","Situación deficiente con exposición frecuente u ocasional. Es posible que el daño ocurra varias veces en la vida laboral."],
+  [6,8,"M","Situación deficiente con exposición esporádica, o mejorable con exposición continua. Es posible que el daño ocurra alguna vez."],
+  [2,4,"B","Situación mejorable con exposición ocasional o esporádica. No es esperable que el riesgo se materialice."]
+];
+const RANGOS_NR = [
+  [600,4000,"I","No Aceptable","Situación crítica. Suspender actividades hasta controlar el riesgo. Intervención urgente."],
+  [150,500,"II","No Aceptable o Aceptable con control específico","Corregir y adoptar medidas de control de inmediato. Suspenda actividades si el NR es igual o mayor a 360."],
+  [40,120,"III","Mejorable","Mejorar si es posible. Conviene justificar la intervención y su rentabilidad."],
+  [0,20,"IV","Aceptable","Mantener los controles existentes y hacer comprobaciones periódicas."]
+];
+const PELIGROS = {
+  "Biológico":["Virus","Bacterias","Hongos","Parásitos","Picaduras","Mordeduras","Fluidos o excrementos"],
+  "Físico":["Ruido","Iluminación","Vibración","Temperaturas extremas","Radiaciones ionizantes","Radiaciones no ionizantes"],
+  "Químico":["Polvos","Fibras","Líquidos: nieblas y rocíos","Gases y vapores","Humos metálicos","Material particulado"],
+  "Psicosocial":["Gestión organizacional","Organización del trabajo","Grupo social de trabajo","Condiciones de la tarea","Interfase persona-tarea","Jornada de trabajo"],
+  "Biomecánico":["Postura prolongada o forzada","Esfuerzo","Movimiento repetitivo","Manipulación manual de cargas"],
+  "Condiciones de seguridad":["Mecánico","Eléctrico","Locativo","Tecnológico","Accidentes de tránsito","Públicos","Trabajo en alturas","Espacios confinados"],
+  "Fenómenos naturales":["Sismo","Terremoto","Vendaval","Inundación","Derrumbe","Precipitaciones"]
+};
+const CONTROLES = [
+  ["Eliminación","Modificar el diseño para que el peligro deje de existir."],
+  ["Sustitución","Reemplazar el material o proceso por uno menos peligroso."],
+  ["Controles de ingeniería","Aislamiento, encerramiento, guardas, ventilación localizada."],
+  ["Controles administrativos y señalización","Procedimientos, permisos de trabajo, rotación, capacitación, demarcación."],
+  ["Equipos de protección personal","Última barrera. Nunca reemplaza a las medidas anteriores."]
+];
+
+/* =========================================================
+   Motor de cálculo (espejo de src/gtc45.py)
+   ========================================================= */
+function interpretarNP(np){
+  if(np === 0) return ["B","Nivel de deficiencia Bajo: el riesgo está controlado y no se asigna valor. Se considera no significativo."];
+  for(const [min,max,nivel,texto] of RANGOS_NP) if(np>=min && np<=max) return [nivel,texto];
+  return ["—","Fuera de rango."];
+}
+function interpretarNR(nr){
+  for(const [min,max,nivel,acep,accion] of RANGOS_NR) if(nr>=min && nr<=max) return [nivel,acep,accion];
+  return ["III","Mejorable",RANGOS_NR[2][4]];
+}
+function evaluar(nd,ne,nc){
+  const d=ND[nd], e=NE[ne], c=NC[nc];
+  const np = d.v*e.v;
+  const [nivelNP,textoNP] = interpretarNP(np);
+  const nr = np*c.v;
+  const [nivelNR,aceptabilidad,accion] = interpretarNR(nr);
+  const advertencias=[];
+  if(d.v===0) advertencias.push("El ND Bajo no recibe valor: el riesgo no es significativo, pero los controles deben mantenerse y verificarse.");
+  if(nr>=360) advertencias.push("NR igual o mayor a 360: suspenda la actividad hasta implementar controles.");
+  if(nc==="M" && nivelNR!=="I") advertencias.push("La peor consecuencia es la muerte: revise la aceptabilidad aunque el nivel no sea I.");
+  return {nd:d.v,ne:e.v,np,nivelNP,textoNP,nc:c.v,nr,nivelNR,aceptabilidad,accion,advertencias};
+}
+function posicionEnEscala(nr){
+  const bandas=[[0,20],[40,120],[150,500],[600,4000]];
+  const idx = nr<=20?0 : nr<=120?1 : nr<=500?2 : 3;
+  const [min,max]=bandas[idx];
+  const fraccion = max===min?0.5:(Math.min(Math.max(nr,min),max)-min)/(max-min);
+  return (idx*25) + (0.12 + fraccion*0.76)*25;
+}
+
+/* =========================================================
+   Utilidades
+   ========================================================= */
+const $ = (sel,raiz=document)=>raiz.querySelector(sel);
+const $$ = (sel,raiz=document)=>[...raiz.querySelectorAll(sel)];
+const esc = t => String(t??"").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+/* =========================================================
+   01 · Referencia
+   ========================================================= */
+function tablaSimple(destino, tabla, encabezado){
+  $(destino).innerHTML =
+    `<thead><tr><th>${encabezado}</th><th>Valor</th><th>Criterio</th></tr></thead><tbody>` +
+    Object.entries(tabla).map(([sigla,d]) =>
+      `<tr><td><b>${d.nombre}</b> <span style="font-family:var(--dato);color:var(--tinta-suave)">(${sigla})</span></td>
+       <td class="valor">${d.v === 0 ? "—" : d.v}</td><td>${d.criterio}</td></tr>`).join("") +
+    `</tbody>`;
+}
+tablaSimple("#tabla-nd",ND,"Nivel");
+tablaSimple("#tabla-ne",NE,"Nivel");
+tablaSimple("#tabla-nc",NC,"Nivel");
+
+$("#tabla-np").innerHTML =
+  `<thead><tr><th>Nivel</th><th>Rango</th><th>Significado</th></tr></thead><tbody>` +
+  RANGOS_NP.map(([min,max,nivel,texto]) =>
+    `<tr><td class="valor">${nivel}</td><td class="valor">${min} – ${max}</td><td>${texto}</td></tr>`).join("") +
+  `</tbody>`;
+
+$("#tabla-nr").innerHTML =
+  `<thead><tr><th>Nivel</th><th>Rango NR</th><th>Aceptabilidad</th><th>Significado e intervención</th></tr></thead><tbody>` +
+  RANGOS_NR.map(([min,max,nivel,acep,accion]) =>
+    `<tr><td class="valor"><span class="pastilla" data-n="${nivel}">${nivel}</span></td>
+     <td class="valor">${min === 0 ? "20 o menos" : min+" – "+max}</td>
+     <td><b>${acep}</b></td><td>${accion}</td></tr>`).join("") +
+  `</tbody>`;
+
+$("#peligros").innerHTML = Object.entries(PELIGROS).map(([familia,items]) =>
+  `<div style="margin-bottom:14px"><span class="rotulo">${familia}</span>${items.map(i=>`<span class="chip">${i}</span>`).join("")}</div>`).join("");
+
+$("#controles").innerHTML = CONTROLES.map(([titulo,detalle]) =>
+  `<li><div><b>${titulo}</b><span>${detalle}</span></div></li>`).join("");
+
+/* =========================================================
+   02 · Calculadora
+   ========================================================= */
+function pintarOpciones(destino, tabla, grupo, seleccion){
+  $(destino).innerHTML = Object.entries(tabla).map(([sigla,d]) => `
+    <label class="opcion">
+      <input type="radio" name="${grupo}" value="${sigla}" ${sigla===seleccion?"checked":""}>
+      <span class="sigla">${sigla}</span>
+      <span class="num">${d.v===0?"—":d.v}</span>
+      <span class="nombre">${d.nombre}</span>
+      <span class="criterio">${d.criterio}</span>
+    </label>`).join("");
+}
+pintarOpciones("#op-nd",ND,"nd","A");
+pintarOpciones("#op-ne",NE,"ne","EF");
+pintarOpciones("#op-nc",NC,"nc","G");
+
+function refrescarCalculadora(){
+  const nd = $('input[name="nd"]:checked').value;
+  const ne = $('input[name="ne"]:checked').value;
+  const nc = $('input[name="nc"]:checked').value;
+  const r = evaluar(nd,ne,nc);
+
+  $("#cadena-viva").innerHTML = `
+    <div class="ficha"><small>ND ${nd}</small><b>${r.nd===0?"—":r.nd}</b></div><span class="op">×</span>
+    <div class="ficha"><small>NE ${ne}</small><b>${r.ne}</b></div><span class="op">=</span>
+    <div class="ficha"><small>NP ${r.nivelNP}</small><b>${r.np}</b></div><span class="op">×</span>
+    <div class="ficha"><small>NC ${nc}</small><b>${r.nc}</b></div><span class="op">=</span>
+    <div class="ficha resultado"><small>NR</small><b>${r.nr}</b></div>`;
+
+  const aguja = $("#aguja");
+  aguja.style.left = posicionEnEscala(r.nr) + "%";
+  aguja.querySelector("span").textContent = r.nr;
+
+  $("#veredicto").dataset.n = r.nivelNR;
+  $("#veredicto").innerHTML = `
+    <b>Nivel ${r.nivelNR} · ${r.aceptabilidad}</b>
+    <p>${r.accion}</p>
+    <p><b style="font-family:var(--dato);font-size:.76rem">Probabilidad ${r.nivelNP}:</b> ${r.textoNP}</p>`;
+
+  $("#alertas").innerHTML = r.advertencias.length
+    ? `<div class="alerta"><ul>${r.advertencias.map(a=>`<li>${a}</li>`).join("")}</ul></div>` : "";
+}
+$$('#calculadora input[type="radio"]').forEach(i => i.addEventListener("change", refrescarCalculadora));
+refrescarCalculadora();
+
+/* =========================================================
+   03 · Casos
+   ========================================================= */
+const CASOS = [
+  {
+    titulo:"Luminarias",
+    contexto:"Sede administrativa · Proceso de mantenimiento",
+    relato:"Un técnico cambia luminarias del pasillo subido en una escalera de tijera a 2,6 m. No hay puntos de anclaje ni sistema de protección contra caídas; el trabajador no tiene certificación de trabajo en alturas. La tarea se hace una vez por semana y toma unos 40 minutos.",
+    peligro:"Trabajo en alturas sin sistema de protección contra caídas",
+    efectos:"Fractura, trauma craneoencefálico, muerte",
+    clave:{clase:"Condiciones de seguridad",nd:"MA",ne:"EE",nc:"M"},
+    porque:{
+      clase:"Es trabajo en alturas: pertenece a condiciones de seguridad, no a un peligro locativo cualquiera.",
+      nd:"Muy alto: no existe ningún control frente a la caída y hay un requisito legal específico incumplido (trabajo por encima de 2 m).",
+      ne:"Esporádica: la exposición se presenta de manera eventual, una vez por semana.",
+      nc:"Mortal: una caída desde 2,6 m puede producir la muerte, y el NC se asigna por la peor consecuencia razonablemente esperable."
+    },
+    leccion:"Exposición baja no significa riesgo bajo. Con consecuencia mortal, un NP apenas Alto ya produce Nivel I."
+  },
+  {
+    titulo:"Hipoclorito",
+    contexto:"Servicios generales · Aseo y desinfección",
+    relato:"Una auxiliar trasvasa hipoclorito concentrado a envases pequeños dos horas al día, en varios momentos de la jornada. Hay ficha de datos de seguridad y ventilación natural, pero los envases no están etiquetados y no se entregan guantes ni monogafas.",
+    peligro:"Contacto e inhalación de hipoclorito en trasvase sin EPP",
+    efectos:"Quemadura química dérmica u ocular, irritación respiratoria",
+    clave:{clase:"Químico",nd:"A",ne:"EF",nc:"G"},
+    porque:{
+      clase:"Líquidos con generación de nieblas y vapores: peligro químico.",
+      nd:"Alto: existen algunos controles (ficha de seguridad, ventilación natural) pero su eficacia es baja frente al trasvase sin EPP ni etiquetado.",
+      ne:"Frecuente: varias veces durante la jornada por tiempos cortos.",
+      nc:"Grave: salpicadura dérmica u ocular con irritación o quemadura que genera incapacidad temporal, sin daño irreversible esperable."
+    },
+    leccion:"«Hay controles» no es lo mismo que «hay controles eficaces». El ND califica la eficacia, no la existencia."
+  },
+  {
+    titulo:"Digitación",
+    contexto:"Área administrativa · Registro académico",
+    relato:"Un auxiliar trabaja siete horas diarias con portátil sobre la mesa, sin base elevadora ni teclado externo. La silla es ajustable pero sin apoyo lumbar. Existe un programa de pausas activas que en la práctica no se ejecuta. Reporta molestias en cuello y muñeca, sin incapacidades registradas.",
+    peligro:"Postura prolongada frente a portátil sin puesto ajustado",
+    efectos:"Cervicalgia, síndrome del túnel del carpo, fatiga visual",
+    clave:{clase:"Biomecánico",nd:"A",ne:"EC",nc:"L"},
+    porque:{
+      clase:"Postura prolongada y mantenida frente a pantalla: peligro biomecánico.",
+      nd:"Alto: hay elementos de control (silla ajustable, programa de pausas) con eficacia baja porque no se aplican ni se ajustan al puesto.",
+      ne:"Continua: siete de ocho horas de jornada, sin interrupción real.",
+      nc:"Leve: hoy se reportan molestias sin incapacidad. Si aparecieran DME diagnosticados, el NC subiría a Grave."
+    },
+    leccion:"Un NP muy alto con consecuencia leve todavía cae en Nivel II. La consecuencia se valora con la evidencia actual, no con el peor futuro imaginable."
+  },
+  {
+    titulo:"Punción",
+    contexto:"Enfermería escolar · Atención de primeros auxilios",
+    relato:"La auxiliar de enfermería aplica inyecciones y realiza curaciones unas tres veces por semana, por periodos cortos. Cuenta con guardián de cortopunzantes, esquema de vacunación completo, protocolo de bioseguridad y guantes, pero no dispone de agujas con dispositivo de seguridad.",
+    peligro:"Punción con aguja durante aplicación y curaciones",
+    efectos:"Infección de transmisión hemática (VHB, VHC, VIH)",
+    clave:{clase:"Biológico",nd:"M",ne:"EO",nc:"G"},
+    porque:{
+      clase:"Exposición a fluidos y a agentes de transmisión hemática: peligro biológico.",
+      nd:"Medio: hay un conjunto de controles de eficacia moderada; falta el control en la fuente (dispositivos de bioseguridad).",
+      ne:"Ocasional: se presenta alguna vez durante la jornada y por poco tiempo.",
+      nc:"Grave: con vacunación y profilaxis post-exposición, lo esperable es una lesión con incapacidad temporal."
+    },
+    leccion:"Los controles bien implementados bajan el ND y con ello todo el nivel de riesgo. Ahí se ve el retorno de la prevención."
+  },
+  {
+    titulo:"Ruido en patio",
+    contexto:"Docencia · Acompañamiento de descanso",
+    relato:"Un docente acompaña el descanso en un patio cubierto con cerca de 200 estudiantes, dos horas al día distribuidas en dos turnos. Una medición reciente arrojó niveles cercanos a 80 dB, por debajo del valor límite permisible. No hay controles específicos.",
+    peligro:"Ruido de fondo cercano a 80 dB durante el descanso",
+    efectos:"Molestia acústica, fatiga vocal, esfuerzo de la voz",
+    clave:{clase:"Físico",nd:"M",ne:"EF",nc:"L"},
+    porque:{
+      clase:"Ruido: peligro físico.",
+      nd:"Medio: sin controles, pero el nivel está por debajo del valor límite permisible; el daño esperable es poco significativo.",
+      ne:"Frecuente: varias veces durante la jornada, por tiempos cortos.",
+      nc:"Leve: molestia, fatiga y esfuerzo vocal que no requieren incapacidad."
+    },
+    leccion:"El dato de higiene industrial cambia el ND. Medir antes de valorar evita sobreestimar y desperdiciar recursos."
+  },
+  {
+    titulo:"Escaleras",
+    contexto:"Toda la sede · Desplazamientos internos",
+    relato:"La escalera principal tiene pasamanos a ambos lados, cinta antideslizante vigente, iluminación verificada, demarcación de contrahuellas e inspección locativa mensual. En tres años no hay accidentes ni incidentes reportados. Todo el personal la usa durante toda la jornada.",
+    peligro:"Caída a nivel por uso de escalera principal",
+    efectos:"Contusiones, esguinces, fracturas",
+    clave:{clase:"Condiciones de seguridad",nd:"B",ne:"EC",nc:"G"},
+    porque:{
+      clase:"Peligro locativo dentro de condiciones de seguridad.",
+      nd:"Bajo: la eficacia del conjunto de controles es alta y el riesgo está controlado. La guía no asigna valor numérico.",
+      ne:"Continua: el personal usa la escalera durante toda la jornada.",
+      nc:"Grave: una caída a nivel produciría lesiones con incapacidad temporal."
+    },
+    leccion:"Con ND Bajo, NP y NR quedan sin valor y el riesgo se declara no significativo. No desaparece: se mantiene y se verifica."
+  },
+  {
+    titulo:"Carga laboral",
+    contexto:"Coordinación de programa · Gestión en varias sedes",
+    relato:"Un coordinador atiende tres sedes con desplazamientos diarios, plazos superpuestos y jornadas que superan con frecuencia las diez horas. La batería de riesgo psicosocial se aplicó hace tres años y no derivó en un plan de intervención. Existe apoyo del equipo y flexibilidad de horario.",
+    peligro:"Sobrecarga cuantitativa y jornada extendida en varias sedes",
+    efectos:"Estrés laboral, ansiedad, agotamiento",
+    clave:{clase:"Psicosocial",nd:"M",ne:"EC",nc:"G"},
+    porque:{
+      clase:"Condiciones de la tarea y jornada de trabajo: peligro psicosocial.",
+      nd:"Medio: hay evaluación previa y factores protectores (apoyo social, flexibilidad), pero la eficacia es apenas moderada porque no hay plan de intervención vigente.",
+      ne:"Continua: la demanda está presente durante toda la jornada.",
+      nc:"Grave: trastorno de ansiedad o cuadro asociado al estrés con incapacidad temporal."
+    },
+    leccion:"Los factores protectores también se valoran: bajan el ND aunque la exposición sea continua."
+  }
+];
+let casoActual = 0;
+const resueltos = new Set();
+
+function pintarListaCasos(){
+  $("#lista-casos").innerHTML = CASOS.map((c,i) =>
+    `<button class="ficha-caso ${resueltos.has(i)?"resuelto":""}" data-i="${i}"
+       aria-pressed="${i===casoActual}">${String(i+1).padStart(2,"0")} · ${c.titulo}</button>`).join("");
+  $("#marcador").textContent = `Casos resueltos: ${resueltos.size} / ${CASOS.length}`;
+}
+function selector(id, tabla, etiqueta){
+  return `<div class="campo"><label for="${id}">${etiqueta}</label><select id="${id}">
+    <option value="">Elija…</option>
+    ${Object.entries(tabla).map(([s,d])=>`<option value="${s}">${d.nombre} (${s})</option>`).join("")}
+  </select></div>`;
+}
+function pintarCaso(){
+  const c = CASOS[casoActual];
+  $("#caso").innerHTML = `
+    <div class="relato">
+      <p class="meta">${esc(c.contexto)}</p>
+      <p>${esc(c.relato)}</p>
+    </div>
+    <div class="campos">
+      <div class="campo"><label for="r-clase">Clasificación del peligro</label>
+        <select id="r-clase"><option value="">Elija…</option>
+          ${Object.keys(PELIGROS).map(f=>`<option value="${f}">${f}</option>`).join("")}
+        </select></div>
+      ${selector("r-nd",ND,"Nivel de deficiencia")}
+      ${selector("r-ne",NE,"Nivel de exposición")}
+      ${selector("r-nc",NC,"Nivel de consecuencia")}
+    </div>
+    <div class="acciones">
+      <button class="boton" id="btn-comparar">Comparar con la clave</button>
+      <button class="boton secundario" id="btn-siguiente">Siguiente caso</button>
+    </div>
+    <div id="retroalimentacion"></div>`;
+  $("#btn-comparar").addEventListener("click", comparar);
+  $("#btn-siguiente").addEventListener("click", ()=>{
+    casoActual = (casoActual+1) % CASOS.length;
+    pintarListaCasos(); pintarCaso();
+    document.getElementById("taller").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
+function comparar(){
+  const c = CASOS[casoActual];
+  const respuesta = {
+    clase:$("#r-clase").value, nd:$("#r-nd").value, ne:$("#r-ne").value, nc:$("#r-nc").value
+  };
+  if(Object.values(respuesta).some(v=>!v)){
+    $("#retroalimentacion").innerHTML =
+      `<div class="retro mal"><b>Faltan respuestas</b><br>Complete las cuatro decisiones antes de comparar.</div>`;
+    return;
+  }
+  const nombres = {clase:"Clasificación", nd:"Nivel de deficiencia", ne:"Nivel de exposición", nc:"Nivel de consecuencia"};
+  const legible = (campo,valor) => campo==="clase" ? valor
+    : ({nd:ND,ne:NE,nc:NC})[campo][valor].nombre + " (" + valor + ")";
+
+  let aciertos = 0;
+  const detalle = ["clase","nd","ne","nc"].map(campo=>{
+    const bien = respuesta[campo] === c.clave[campo];
+    if(bien) aciertos++;
+    return `<div class="retro ${bien?"bien":"mal"}">
+      <b>${nombres[campo]} · ${bien?"coincide":"difiere"}</b><br>
+      ${bien ? "" : `Usted eligió <b>${esc(legible(campo,respuesta[campo]))}</b>. La clave propone <b>${esc(legible(campo,c.clave[campo]))}</b>.<br>`}
+      ${esc(c.porque[campo])}</div>`;
+  }).join("");
+
+  const r = evaluar(c.clave.nd, c.clave.ne, c.clave.nc);
+  resueltos.add(casoActual);
+  pintarListaCasos();
+
+  $("#retroalimentacion").innerHTML = `
+    <div class="veredicto" data-n="${r.nivelNR}" style="margin-top:20px">
+      <b>${aciertos} de 4 decisiones coinciden con la clave</b>
+      <p>Valoración de referencia: ND ${r.nd===0?"—":r.nd} × NE ${r.ne} = NP ${r.np} (${r.nivelNP}) ·
+         NP × NC ${r.nc} = <b>NR ${r.nr}</b> → Nivel ${r.nivelNR}, ${r.aceptabilidad}.</p>
+      <p>${r.accion}</p>
+    </div>
+    ${detalle}
+    <div class="alerta"><b>Para llevarse:</b> ${esc(c.leccion)}</div>`;
+}
+$("#lista-casos").addEventListener("click", ev=>{
+  const boton = ev.target.closest(".ficha-caso");
+  if(!boton) return;
+  casoActual = Number(boton.dataset.i);
+  pintarListaCasos(); pintarCaso();
+});
+pintarListaCasos(); pintarCaso();
+
+/* =========================================================
+   04 · Matriz IPEVR
+   ========================================================= */
+const filas = [];
+function llenarSelect(id, tabla){
+  $(id).innerHTML = Object.entries(tabla).map(([s,d])=>`<option value="${s}">${d.nombre} (${s})</option>`).join("");
+}
+llenarSelect("#m-nd",ND); llenarSelect("#m-ne",NE); llenarSelect("#m-nc",NC);
+$("#m-clase").innerHTML = Object.keys(PELIGROS).map(f=>`<option value="${f}">${f}</option>`).join("");
+$("#m-nd").value="A"; $("#m-ne").value="EF"; $("#m-nc").value="G";
+
+function pintarMatriz(){
+  const ordenadas = filas.map((f,i)=>({f,i,r:evaluar(f.nd,f.ne,f.nc)}))
+                         .sort((a,b)=>b.r.nr-a.r.nr);
+  $("#cuerpo-matriz").innerHTML = ordenadas.map(({f,i,r})=>`
+    <tr>
+      <td>${esc(f.proceso)}</td><td>${esc(f.zona)}</td>
+      <td>${esc(f.actividad)}${f.tarea?" · "+esc(f.tarea):""}</td>
+      <td>${esc(f.peligro)}</td><td>${esc(f.clase)}</td><td>${esc(f.efectos)}</td>
+      <td class="n">${r.nd===0?"—":r.nd}</td><td class="n">${r.ne}</td>
+      <td class="n">${r.np} <span style="color:var(--tinta-suave)">${r.nivelNP}</span></td>
+      <td class="n">${r.nc}</td><td class="n">${r.nr}</td>
+      <td class="n"><span class="pastilla" data-n="${r.nivelNR}">${r.nivelNR}</span></td>
+      <td>${r.aceptabilidad}</td><td class="n">${f.expuestos}</td><td>${esc(f.medida)}</td>
+      <td><button class="quitar" data-quitar="${i}" aria-label="Quitar fila">Quitar</button></td>
+    </tr>`).join("");
+
+  $("#sin-filas").style.display = filas.length ? "none" : "block";
+  const conteo = {I:0,II:0,III:0,IV:0};
+  ordenadas.forEach(({r})=>conteo[r.nivelNR]++);
+  $("#resumen").innerHTML = filas.length
+    ? Object.entries(conteo).map(([nivel,n]) =>
+        `<span class="conteo"><span class="pastilla" data-n="${nivel}">${nivel}</span> <b>${n}</b> ${n===1?"peligro":"peligros"}</span>`).join("")
+      + `<span class="conteo">Total <b>${filas.length}</b></span>`
+    : "";
+}
+$("#cuerpo-matriz").addEventListener("click", ev=>{
+  const boton = ev.target.closest("[data-quitar]");
+  if(!boton) return;
+  filas.splice(Number(boton.dataset.quitar),1);
+  pintarMatriz();
+});
+$("#btn-agregar").addEventListener("click", ()=>{
+  const peligro = $("#m-peligro").value.trim();
+  if(!peligro){ $("#m-peligro").focus(); $("#m-peligro").placeholder="Escriba el peligro para agregar la fila"; return; }
+  filas.push({
+    proceso:$("#m-proceso").value.trim()||"—", zona:$("#m-zona").value.trim()||"—",
+    actividad:$("#m-actividad").value.trim()||"—", tarea:$("#m-tarea").value.trim(),
+    peligro, clase:$("#m-clase").value, efectos:$("#m-efectos").value.trim()||"—",
+    nd:$("#m-nd").value, ne:$("#m-ne").value, nc:$("#m-nc").value,
+    expuestos:Number($("#m-expuestos").value)||1, medida:$("#m-medida").value.trim()||"—"
+  });
+  ["#m-peligro","#m-efectos","#m-tarea","#m-medida"].forEach(id=>$(id).value="");
+  pintarMatriz();
+});
+$("#btn-ejemplo").addEventListener("click", ()=>{
+  CASOS.forEach(c=>filas.push({
+    proceso:c.contexto.split("·")[0].trim(), zona:c.contexto.split("·")[1]?.trim()||"—",
+    actividad:c.titulo, tarea:"", peligro:c.peligro,
+    clase:c.clave.clase, efectos:c.efectos,
+    nd:c.clave.nd, ne:c.clave.ne, nc:c.clave.nc, expuestos:1,
+    medida:"Por definir con la jerarquía de controles"
+  }));
+  pintarMatriz();
+});
+$("#btn-limpiar").addEventListener("click", ()=>{ filas.length=0; pintarMatriz(); });
+$("#btn-csv").addEventListener("click", ()=>{
+  if(!filas.length) return;
+  const encabezados = ["Proceso","Zona / Lugar","Actividad","Tarea","Peligro - Descripción",
+    "Peligro - Clasificación","Efectos posibles","ND","NE","NP","Interpretación NP","NC","NR",
+    "Interpretación NR","Aceptabilidad del riesgo","N.º expuestos","Medida de intervención"];
+  const celda = v => `"${String(v).replace(/"/g,'""')}"`;
+  const lineas = [encabezados.map(celda).join(";")];
+  filas.map(f=>({f,r:evaluar(f.nd,f.ne,f.nc)})).sort((a,b)=>b.r.nr-a.r.nr)
+    .forEach(({f,r})=>lineas.push([f.proceso,f.zona,f.actividad,f.tarea,f.peligro,f.clase,f.efectos,
+      r.nd,r.ne,r.np,r.nivelNP,r.nc,r.nr,r.nivelNR,r.aceptabilidad,f.expuestos,f.medida].map(celda).join(";")));
+  const blob = new Blob(["\ufeff"+lineas.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  const enlace = Object.assign(document.createElement("a"),
+    {href:URL.createObjectURL(blob), download:"matriz-ipevr-gtc45.csv"});
+  document.body.appendChild(enlace); enlace.click(); enlace.remove();
+});
+pintarMatriz();
+
+/* =========================================================
+   Navegación por pestañas
+   ========================================================= */
+$$(".pestana").forEach(boton=>{
+  boton.addEventListener("click", ()=>{
+    $$(".pestana").forEach(b=>b.setAttribute("aria-selected", String(b===boton)));
+    $$(".vista").forEach(v=>v.classList.toggle("activa", v.id===boton.dataset.vista));
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+</script>
+</body>
+</html>
